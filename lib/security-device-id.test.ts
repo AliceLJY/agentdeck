@@ -108,7 +108,7 @@ test('the approved device id never stands in for the token', (t) => {
 // "toString" do the same to Object / Function.prototype.toString. No approval
 // bypass was found, but every object in the process gains two properties
 // until restart.
-test('a "__proto__" device id does not pollute Object.prototype or the allowlist', { todo: '疑似 bug：deviceId=__proto__ 造成原型污染（需令牌，不需批准）' }, (t) => {
+test('a "__proto__" device id does not pollute Object.prototype or the allowlist', (t) => {
   const { store, file } = freshStore(t);
   t.after(() => {
     delete (Object.prototype as Record<string, unknown>).lastSeen;

@@ -113,6 +113,10 @@ export function nonceIsLive(device: DeviceRecord, now: number): boolean {
   return typeof device.nonceExpiresAt === 'number' && device.nonceExpiresAt > now;
 }
 
+// Ids that name Object.prototype machinery. The store already uses a null-prototype
+// object; refusing them here as well keeps such ids out of the allowlist file.
+const RESERVED_DEVICE_IDS = new Set(['__proto__', 'constructor', 'prototype']);
+
 /**
  * Decides whether a connection may proceed, recording the device on the way.
  *
@@ -151,7 +155,9 @@ export function authorizeDevice(
   // that id, so a record created here could never be matched by the next
   // request. Minting one anyway is what filled the allowlist with dead
   // `unidentified-*` rows and fired an alert for each. Refuse instead.
-  if (!id) {
+  // Ids that name Object.prototype machinery would write through to every
+  // object in the process instead of into the allowlist. Treat them as no id.
+  if (!id || RESERVED_DEVICE_IDS.has(id)) {
     return { outcome: 'no-device-id', device: placeholder(), isFirstSighting: false };
   }
 

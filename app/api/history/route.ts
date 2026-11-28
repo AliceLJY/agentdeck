@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     const index = await buildHistoryIndex({ backend, limit, projectId });
     return NextResponse.json(index);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to load history';
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error('[agentdeck] Failed to load history:', err);
+    return NextResponse.json({ error: 'Failed to load history' }, { status: 500 });
   }
 }

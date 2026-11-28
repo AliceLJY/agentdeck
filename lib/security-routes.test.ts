@@ -222,7 +222,7 @@ test('an unknown backend name falls back to a real reader, not to an arbitrary p
 // read returns err.message verbatim, and for a missing file that is Node's
 // "ENOENT … stat '/Users/<name>/.claude/projects/…'" — the account name and
 // home layout of the Mac, sent to whoever is on the other end of the tunnel.
-test('a missing transcript does not echo the server\'s absolute path', { todo: '疑似 bug：500 错误原样返回含家目录的绝对路径' }, async () => {
+test('a missing transcript does not echo the server\'s absolute path', async () => {
   const res = await sessionRoute.GET(get(
     '/api/history/session?backend=claude&projectId=-Users-alice-app&sessionId=missing',
     approvedHeaders,

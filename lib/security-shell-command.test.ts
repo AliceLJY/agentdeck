@@ -261,7 +261,7 @@ test('client-supplied session ids for kill / attach / write never reach tmux', a
 // "-". For codex it is appended as the last positional of
 // `codex resume --no-alt-screen -C <cwd> <id>`, so the CLI parses it as a flag.
 // Not shell injection — argv stays intact — but option injection into the CLI.
-test('a resume id that looks like a flag is not passed to the CLI', { todo: '疑似 bug：resume id 以 - 开头会被 CLI 当成选项' }, (t) => {
+test('a resume id that looks like a flag is not passed to the CLI', (t) => {
   const h = harness();
   t.after(h.cleanup);
   const sandbox = path.join(h.dir, 'sh-cwd');

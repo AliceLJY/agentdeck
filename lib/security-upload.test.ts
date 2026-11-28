@@ -128,7 +128,7 @@ test('a pre-existing world-readable upload directory is tightened to 0700', { sk
 // sanitiser keeps the full name, so a long one (or ~70 CJK characters, each
 // turned into "_" but still counted) pushes "<uuid>-<name>" past the 255-byte
 // file-name limit, open() throws ENAMETOOLONG and the route answers 500.
-test('a very long file name is shortened instead of failing the upload', { todo: '疑似 bug：超长文件名导致 ENAMETOOLONG，上传 500' }, async (t) => {
+test('a very long file name is shortened instead of failing the upload', async (t) => {
   const root = await mkdtemp(join(REAL_TMP, 'agentdeck-sec-upload-long-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const written = await writePrivateUpload(`${'a'.repeat(300)}.png`, Buffer.from('x'), { baseDirectory: root, uid });

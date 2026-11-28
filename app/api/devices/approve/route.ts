@@ -42,7 +42,14 @@ export async function GET(req: NextRequest) {
   );
 }
 
-function htmlResponse(title: string, body: string, status: number): NextResponse {
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+}
+
+function htmlResponse(rawTitle: string, rawBody: string, status: number): NextResponse {
+  // device names can be renamed in the panel, so never trust them as markup
+  const title = escapeHtml(rawTitle);
+  const body = escapeHtml(rawBody);
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>body{font-family:-apple-system,system-ui,sans-serif;background:#0b0f19;color:#e5e7eb;display:flex;min-height:100dvh;align-items:center;justify-content:center;margin:0;padding:24px}main{max-width:22rem;text-align:center}h1{font-size:1.25rem;margin:0 0 .5rem}p{color:#9ca3af;line-height:1.5;font-size:.95rem}</style></head><body><main><h1>${title}</h1><p>${body}</p></main></body></html>`;
   return new NextResponse(html, {
     status,

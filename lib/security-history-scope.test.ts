@@ -182,12 +182,23 @@ test('agy reader only opens a brain directory that is really there', async (t) =
 // inside ~/.claude/projects exposes its target through the history API.
 // Only someone who can already write to ~/.claude/projects can plant one, so
 // this is local-only.
-test('a symlink inside the history root does not expose a file outside it', { todo: '疑似 bug：历史读取会跟随符号链接（只影响本机）' }, async (t) => {
+test('a symlink inside the history root does not expose a file outside it', async (t) => {
   const { base, root } = await claudeFixture();
   t.after(() => rm(base, { recursive: true, force: true }));
   await symlink(join(base, 'secret.jsonl'), join(root, '-Users-alice-app', 'linked.jsonl'));
 
   await assert.rejects(
     readClaudeTranscript({ rootDir: root, projectId: '-Users-alice-app', sessionId: 'linked' }),
+  );
+});
+
+test('a symlinked project directory does not expose files outside the history root', async (t) => {
+  const { base, root } = await claudeFixture();
+  t.after(() => rm(base, { recursive: true, force: true }));
+  // the directory link points at base, which holds secret.jsonl outside the root
+  await symlink(base, join(root, '-Users-evil'));
+
+  await assert.rejects(
+    readClaudeTranscript({ rootDir: root, projectId: '-Users-evil', sessionId: 'secret' }),
   );
 });

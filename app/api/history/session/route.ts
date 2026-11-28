@@ -41,7 +41,8 @@ export async function GET(req: NextRequest) {
     }
     return NextResponse.json(transcript);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Failed to load transcript';
-    return NextResponse.json({ error: message }, { status: 500 });
+    // The raw error carries absolute paths under the home directory; keep it in the server log only.
+    console.error('[agentdeck] Failed to load transcript:', err);
+    return NextResponse.json({ error: 'Failed to load transcript' }, { status: 500 });
   }
 }
