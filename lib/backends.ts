@@ -51,7 +51,7 @@ const KIMI_PERMISSION_MODES = new Set(['default', 'yolo', 'auto', 'plan']);
 // spawned in `cwd`, same situation as kimi.
 const AGY_EFFORT_LEVELS = new Set(['low', 'medium', 'high']);
 const AGY_MODES = new Set(['accept-edits', 'plan']);
-const MODEL_NAME_RE = /^[A-Za-z0-9._/-]{1,64}$/;
+const MODEL_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$/;   // never starts with '-', so it cannot pose as a flag
 
 function safeModel(value: string | undefined): string | null {
   return value && MODEL_NAME_RE.test(value) ? value : null;

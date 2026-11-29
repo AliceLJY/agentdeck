@@ -728,7 +728,8 @@ export class TerminalManager {
 
   private resolveResumeId(resumeSessionId: string | undefined): string | null {
     if (!resumeSessionId) return null;
-    return /^[A-Za-z0-9_-]+$/.test(resumeSessionId) ? resumeSessionId : null;
+    return /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(resumeSessionId)   // never starts with '-', so the CLI cannot read it as a flag
+       ? resumeSessionId : null;
   }
 
   private resolveTitle(title: string | undefined, createdAt: number): string {

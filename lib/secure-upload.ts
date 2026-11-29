@@ -52,10 +52,13 @@ export async function writePrivateUpload(
     options.baseDirectory,
     options.uid,
   );
-  const safeName = originalName
+  const cleaned = originalName
     .replace(/[^a-zA-Z0-9._-]/g, '_')
     .replace(/\.{2,}/g, '_')
     .replace(/^\.+/, '') || 'upload';
+  // Keep well under the 255-byte file name limit (a UUID prefix is added), extension intact.
+  const ext = /\.[a-zA-Z0-9]{1,10}$/.exec(cleaned)?.[0] ?? '';
+  const safeName = cleaned.length > 120 ? cleaned.slice(0, 120 - ext.length) + ext : cleaned;
   const path = join(uploadDirectory, `${randomUUID()}-${safeName}`);
   const handle = await open(path, 'wx', 0o600);
   try {

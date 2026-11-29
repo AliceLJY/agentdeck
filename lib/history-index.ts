@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { existsSync, createReadStream } from 'node:fs';
 import path from 'node:path';
 import type { HistoryBackend, HistoryBackendFilter } from './backends';
@@ -544,6 +544,17 @@ export async function buildClaudeHistoryIndex(
   };
 }
 
+/**
+ * Refuse a transcript whose real location (after following every symlink, in
+ * the file name or any directory above it) is outside its history root.
+ */
+async function assertInsideRoot(rootDir: string, filePath: string): Promise<void> {
+  const [realRoot, realFile] = await Promise.all([realpath(rootDir), realpath(filePath)]);
+  if (!realFile.startsWith(realRoot + path.sep)) {
+    throw new Error('Transcript is outside the history root');
+  }
+}
+
 export async function readClaudeTranscript(options: {
   rootDir?: string;
   projectId: string;
@@ -555,7 +566,9 @@ export async function readClaudeTranscript(options: {
   const rootDir = options.rootDir || claudeProjectsRoot();
   const projectDir = path.join(rootDir, options.projectId);
   const filePath = path.join(projectDir, `${options.sessionId}.jsonl`);
+  await assertInsideRoot(rootDir, filePath);
   const fileStat = await stat(filePath);
+  if (!fileStat.isFile()) throw new Error('Transcript is not a regular file');
   const candidate = {
     projectId: options.projectId,
     projectDir,
@@ -911,6 +924,7 @@ export async function readKimiTranscript(options: {
   if (!candidate) {
     throw new Error(`Kimi session not found: ${options.sessionId}`);
   }
+  await assertInsideRoot(sessionsRootDir, candidate.wirePath);
   return parseKimiSessionWithMessages(candidate);
 }
 
@@ -930,6 +944,7 @@ export async function readAgyTranscript(options: {
   if (!candidate) {
     throw new Error(`Agy session not found: ${options.sessionId}`);
   }
+  await assertInsideRoot(brainRoot, candidate.transcriptPath);
   return parseAgySessionWithMessages(candidate);
 }
 

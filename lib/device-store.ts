@@ -65,7 +65,8 @@ export function resolveStorePath(
  * database dependency.
  */
 export class DeviceStore {
-  private data: Record<string, DeviceRecord> = {};
+  // Null prototype: a key like "__proto__" stays a plain key, never the prototype setter.
+  private data: Record<string, DeviceRecord> = Object.create(null);
   /**
    * True when the file exists but could not be read or parsed. Kept separate
    * from "no file yet" because the two must behave in opposite ways: a missing
@@ -82,11 +83,11 @@ export class DeviceStore {
 
   private load(): void {
     try {
-      this.data = JSON.parse(fs.readFileSync(this.storePath, 'utf-8'));
+      this.data = Object.assign(Object.create(null), JSON.parse(fs.readFileSync(this.storePath, 'utf-8')));
       this.unreadable = false;
     } catch (err) {
       const missing = (err as NodeJS.ErrnoException)?.code === 'ENOENT';
-      this.data = {};
+      this.data = Object.create(null);
       this.unreadable = !missing;
       if (!missing) {
         console.error(
